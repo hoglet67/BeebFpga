@@ -687,6 +687,29 @@ ENDMACRO
     RTS
 }
 
+.init_psg
+{
+    LDY #&FF
+    STY &FE43
+    INY
+.loop
+    LDA data, Y
+    STA &FE4F
+    LDA #&00
+    STA &FE40
+    LDA #&08
+    STA &FE40
+    INY
+    CPY #(data_end - data)
+    BNE loop
+    LDA #&00
+    STA &FE43
+    RTS
+.data
+    EQUB &9F, &82, &3F, &BF, &A1, &3F, &DF, &C0, &3F, &FF, &E0
+.data_end
+}
+
 .mode
 {
     ;; Stack the mode
@@ -1243,6 +1266,9 @@ ENDMACRO
 }
 
 .rst_handler
+    ; Silence the PSG
+    JSR init_psg
+
     LDX #&00
     STX flags
 

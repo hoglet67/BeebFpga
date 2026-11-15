@@ -1093,10 +1093,13 @@ ENDMACRO
     LDY #8
     STY &FE30
 
+    ; Set the RAM/ROM spit point to &B7xx
+    LDY #&B7
+    STY &FE1F
+
     ; Clear the RAM region of ROM 8
     LDY #0
 .loop2
-    STA &B600, Y
     STA &B700, Y
     STA &B800, Y
     STA &B900, Y

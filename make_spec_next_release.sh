@@ -269,9 +269,13 @@ popd
 # Acorn BBC Model B
 # ====================================================
 
-MACH=bbcmodelb_${MMFS}
+MODEL=bbcmodelb
+
+MACH=${MODEL}_${MMFS}
 
 mkdir -p $DIR/machines/${MACH}
+
+cp images/${MODEL}/core.nxi $DIR/machines/${MACH}
 
 for i in os12 basic2 ram_master_v6 ${MMFS}/M/SWMMFS vnula
 do
@@ -318,9 +322,13 @@ rm -f tmp.mem updatemem*.log updatemem*.jou
 # Acorn BBC Master
 # ====================================================
 
-MACH=bbcmaster_${MMFS}
+MODEL=bbcmaster
+
+MACH=${MODEL}_${MMFS}
 
 mkdir -p $DIR/machines/${MACH}
+
+cp images/${MODEL}/core.nxi $DIR/machines/${MACH}
 
 for i in adfs basic4 dfs edit ${MMFS}/M/MAMMFS mos owl terminal view viewsht vnula
 do

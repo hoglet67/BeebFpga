@@ -713,5 +713,3 @@ set_property BITSTREAM.CONFIG.M1PIN PULLNONE [current_design]
 set_property BITSTREAM.CONFIG.M2PIN PULLNONE [current_design]
 set_property BITSTREAM.CONFIG.PROGPIN PULLNONE [current_design]
 set_property CONFIG_MODE SPIx4 [current_design]
-
-set_property BMM_INFO_DESIGN spec_next_issue4_config_master_bd.bmm [current_design]

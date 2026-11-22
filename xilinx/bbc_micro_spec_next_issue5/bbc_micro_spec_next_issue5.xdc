@@ -7,8 +7,9 @@ create_clock -period 20.000 [get_ports clock_50_i]
 #   clk1 is the 48MHz domain
 #   hclk0 is the 27MHz domain
 #   hclk1 is the 135MHz domain
+#   hclk3 is the 27MHz domain delayed by ~6ns
 
-set_clock_groups -name async_clk1_hclk01 -asynchronous -group {clk1} -group {hclk0 hclk1}
+set_clock_groups -name async_clk1_hclk013 -asynchronous -group {clk1} -group {hclk0 hclk1 hclk3}
 
 set_property CFGBVS VCCO [current_design]
 set_property CONFIG_VOLTAGE 3.3 [current_design]

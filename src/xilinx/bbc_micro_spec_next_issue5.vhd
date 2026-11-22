@@ -182,6 +182,7 @@ architecture rtl of bbc_micro_spec_next_issue5 is
     signal hclk0           : std_logic;
     signal hclk1           : std_logic;
     signal hclk2           : std_logic;
+    signal hclk3           : std_logic;
     signal hclkfb          : std_logic;
     signal hclkfb_buf      : std_logic;
 
@@ -512,9 +513,6 @@ begin
     rgb_g8 <= green(3 downto 0) & green(3 downto 0);
     rgb_b8 <=  blue(3 downto 0) &  blue(3 downto 0);
 
-    -- TODO: Delay clock_27_PH by 3ns
-    clock_27_PH <= clock_27;
-
     gen_rgb:
     for I in 0 to 3 generate
 
@@ -683,6 +681,9 @@ begin
             CLKOUT2_DIVIDE       => 5,         -- 675 / 5 = 135MHz (inverted)
             CLKOUT2_PHASE        => 180.000,
             CLKOUT2_DUTY_CYCLE   => 0.500,
+            CLKOUT3_DIVIDE       => 25,        -- 675 / 25 = 27MHz
+            CLKOUT3_PHASE        => 57.600,    -- ~6ns
+            CLKOUT3_DUTY_CYCLE   => 0.500,
             CLKIN1_PERIOD        => 20.000
             )
         port map (
@@ -691,6 +692,7 @@ begin
             CLKOUT0             => hclk0,
             CLKOUT1             => hclk1,
             CLKOUT2             => hclk2,
+            CLKOUT3             => hclk3,
             RST                 => '0',
             PWRDWN              => '0',
             -- Input clock control
@@ -723,6 +725,11 @@ begin
             O => clock_135_n
             );
 
+    inst_hclk3_buf : BUFG
+        port map (
+            I => hclk3,
+            O => clock_27_PH
+            );
 
 --------------------------------------------------------
 -- Power Up Reset Generation

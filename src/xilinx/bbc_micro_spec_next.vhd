@@ -40,7 +40,7 @@
 --
 -- Spectrum Next top-level
 --
--- (c) 2025 David Banks
+-- (c) 2026 David Banks
 -- (C) 2011 Mike Stirling
 
 library ieee;
@@ -299,15 +299,6 @@ begin
 --------------------------------------------------------
 -- BBC Micro Core
 --------------------------------------------------------
-
-    -- Format of Video
-    -- Bit 1,0 select the video format
-    --   00 - 15.625KHz SRGB
-    --   01 - 31.250KHz VGA using the RGB2VGA Scan Doubler
-    --   10 - 31.250KHz VGA using the Mist Scan Doubler
-    --   11 - 31.250KHz VGA using the Mist Scan Doubler (Modes 0..6) and SAA5050 VGA (Mode 7)
-    -- Bit 2 inverts hsync
-    -- Bit 3 inverts vsync
 
     bbc_micro : entity work.bbc_micro_core
     generic map (
@@ -645,31 +636,6 @@ begin
             I => hclk2,
             O => clock_135_n
             );
-
-
---    inst_DCM2 : DCM
---        generic map (
---            CLKFX_MULTIPLY    => 27,
---            CLKFX_DIVIDE      => 25,
---            CLKIN_DIVIDE_BY_2 => TRUE,
---            CLK_FEEDBACK      => "NONE"
---            )
---        port map (
---            CLKIN             => clock_50_i,
---            CLKFB             => '0',
---            RST               => '0',
---            DSSEN             => '0',
---            PSINCDEC          => '0',
---            PSEN              => '0',
---            PSCLK             => '0',
---            CLKFX             => fx_clk_27
---            );
---
---    inst_clk27_buf : BUFG
---    port map (
---        I => fx_clk_27,
---        O => clock_27
---        );
 
 --------------------------------------------------------
 -- Power Up Reset Generation

@@ -1,6 +1,6 @@
 -- BBC Master / BBC B for the Spectrum Next Issue 4
 --
--- Copright (c) 2025 David Banks
+-- Copright (c) 2026 David Banks
 --
 -- Based on previous work by Mike Stirling
 --
@@ -66,7 +66,10 @@ entity bbc_micro_spec_next_issue4 is
         IncludeCoPro6502       : boolean := true;
         IncludeCoProExt        : boolean := true;
         IncludeVideoNuLA       : boolean := true;
-        IncludeMaster          : boolean := true
+        IncludeMaster          : boolean := true;
+        MinVolume              : integer := 0;  -- -60dB
+        DefaultVolume          : integer := 16; -- -12dB
+        MaxVolume              : integer := 20  --   0dB
     );
     port (
         accel_io              : inout std_logic_vector(27 downto 0);
@@ -196,6 +199,7 @@ architecture rtl of bbc_micro_spec_next_issue4 is
     signal dac_r_in        : std_logic_vector(9 downto 0);
     signal audio_l         : std_logic_vector(15 downto 0);
     signal audio_r         : std_logic_vector(15 downto 0);
+    signal volume          : unsigned(4 downto 0) := to_unsigned(DefaultVolume, 5);
     signal powerup_reset_n : std_logic;
     signal hard_reset_n    : std_logic;
     signal reset_counter   : std_logic_vector(9 downto 0);
@@ -240,7 +244,7 @@ architecture rtl of bbc_micro_spec_next_issue4 is
 
     signal hdmi_aspect     : std_logic_vector(1 downto 0) := "00";
     signal hdmi_audio_en   : std_logic := '1';
-    signal vid_debug       : std_logic := '0';
+    signal debugger_enable : std_logic := '0';
     signal tmds_r          : std_logic_vector(9 downto 0);
     signal tmds_g          : std_logic_vector(9 downto 0);
     signal tmds_b          : std_logic_vector(9 downto 0);
@@ -270,6 +274,37 @@ architecture rtl of bbc_micro_spec_next_issue4 is
     signal config_mode     : std_logic := '1';
     signal config_remap    : std_logic := '0';
     signal config_reset    : std_logic := '0';
+
+    --------------------------------------------------------
+    -- Functions
+    --------------------------------------------------------
+
+    function VOLUME_FN(log : in natural) return natural is
+    begin
+        case log is
+            when  1 => return    1;
+            when  2 => return    2;
+            when  3 => return    3;
+            when  4 => return    4;
+            when  5 => return    6;
+            when  6 => return    8;
+            when  7 => return   11;
+            when  8 => return   16;
+            when  9 => return   23;
+            when 10 => return   32;
+            when 11 => return   46;
+            when 12 => return   64;
+            when 13 => return   91;
+            when 14 => return  128;
+            when 15 => return  182;
+            when 16 => return  256;
+            when 17 => return  363;
+            when 18 => return  512;
+            when 19 => return  724;
+            when 20 => return 1023;
+            when others => return 0;
+        end case;
+    end function;
 
 begin
 
@@ -332,6 +367,7 @@ begin
         vga_hsync      => vga_hsync,
         audio_l        => audio_l,
         audio_r        => audio_r,
+        volume         => to_unsigned(VOLUME_FN(to_integer(volume)), 10),
         ext_nOE        => RAM_nOE,
         ext_nWE        => RAM_nWE,
         ext_nCS        => RAM_nCS,
@@ -429,7 +465,7 @@ begin
             if (not joy_counter(joy_counter'high - 1 downto 0)) = 0 then
                 if joy_counter(joy_counter'high) = '1' then
                     joystick2 <= joyp6_i & joyp4_i & joyp3_i & joyp2_i & joyp1_i;
-                    if IncludeICEDebugger and vid_debug = '1' then
+                    if IncludeICEDebugger and debugger_enable = '1' then
                         avr_RxD <= joyp9_i;
                     end if;
                 else
@@ -614,28 +650,26 @@ begin
             end if;
             powerup_reset_n <= reset_counter(reset_counter'high);
 
-            -- TODO: Normalize with TangNano
-
             -- Configuration toggles
-            -- Yellow 1 - Video: SCART sRGB: Pixel Clock 16MHz/12MHz
-            -- Yellow 2 - Video:   HDMI/VGA: Pixel Clock       27MHz
-            -- Yellow 3 - Video:        VGA: Pixel Clock 32MHz/24MHz
-            -- Yellow 4 - Video:        VGA: Pixel Clock 32MHz/24MHz
+            -- Yellow 1 - Volume down (clamped at MinVolume)
+            -- Yellow 2 - Volume up   (clamped at MaxVolume)
+            -- Yellow 3 - VGA output: SCART (720x576i)
+            -- Yellow 4 - VGA output: VGA (720x576p@50Hz)
             -- Yellow 5 - HDMI audio/data on/off
             -- Yellow 6 - HDMI aspect: auto
             -- Yellow 7 - HDMI aspect: 4:3
             -- Yellow 8 - HDMI aspect: 16:9
-            -- Yellow 9 - Int Co Pro on/off
-            -- Yellow 0 - Video debug on/off
+            -- Yellow 9 - Co Pro: Internal/External/Off
+            -- Yellow 0 - Debug on/off
             yellow_config <= yellow_config_membrane or yellow_config_ps2;
-            if yellow_config(1) = '1' then
-                vga_mode      <= not vga_mode;
-            -- elsif yellow_config(2) = '1' then
-            --     vid_mode      <= "0001";
-            -- elsif yellow_config(3) = '1' then
-            --     vid_mode      <= "0010";
-            -- elsif yellow_config(4) = '1' then
-            --     vid_mode      <= "0011";
+            if yellow_config(1) = '1' and volume > MinVolume then
+                volume <= volume - 1;
+            elsif yellow_config(2) = '1' and volume < MaxVolume then
+                volume <= volume + 1;
+            elsif yellow_config(3) = '1' then
+                vga_mode      <= '0';
+            elsif yellow_config(4) = '1' then
+                vga_mode      <= '1';
             elsif yellow_config(5) = '1' then
                 hdmi_audio_en <= not hdmi_audio_en;
             elsif yellow_config(6) = '1' then
@@ -653,28 +687,28 @@ begin
                     copro <= "00";
                 end if;
             elsif yellow_config(0) = '1' then
-                vid_debug <= not vid_debug;
+                debugger_enable <= not debugger_enable;
             end if;
 
             -- Overlay write-only config registers in config mode only at &2FFx
             config_reset <= '0';
             if config_mode = '1' and ('0' & RAM_A(18 downto 4)) = x"62FF" and RAM_nCS = '0' and RAM_nWE = '0' then
                 case RAM_A(3 downto 0) is
-					when x"0" =>
+                    when x"0" =>
                         vga_mode <= RAM_Din(0) or RAM_Din(1);
-					when x"1" =>
+                    when x"1" =>
                         hdmi_audio_en <= RAM_Din(0);
-					when x"2" =>
+                    when x"2" =>
                         hdmi_aspect <= RAM_Din(1 downto 0);
-					when x"3" =>
+                    when x"3" =>
                         copro <= RAM_Din(1 downto 0);
-					when x"4" =>
-                        vid_debug <= RAM_Din(0);
-					when x"5" =>
+                    when x"4" =>
+                        debugger_enable <= RAM_Din(0);
+                    when x"5" =>
                         keyb_dip <= RAM_Din(7 downto 0);
-					when x"6" =>
+                    when x"6" =>
                         ps2_swap <= RAM_Din(0);
-					when x"F" =>
+                    when x"F" =>
                         config_remap <= RAM_Din(0);
                         config_reset <= RAM_Din(7);
                     when others =>
@@ -914,7 +948,7 @@ begin
     i2c_sda_io <= 'Z';
 
     -- Pin 7 on the joystick connecter
-    joyp7_o    <= avr_TxD when IncludeICEDebugger and vid_debug = '1' else '1';
+    joyp7_o    <= avr_TxD when IncludeICEDebugger and debugger_enable = '1' else '1';
 
     -- Controls a mux to select between two joystick ports
     joysel_o   <= joy_counter(joy_counter'high);

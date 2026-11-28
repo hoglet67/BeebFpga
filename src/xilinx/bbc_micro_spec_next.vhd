@@ -324,11 +324,12 @@ begin
         IncludeCoProSPI        => false,
         IncludeCoProExt        => IncludeCoProExt,
         IncludeVideoNuLA       => IncludeVideoNuLA,
+        IncludeMode7NuLA       => false,              -- save a bit of space to allow serial stuff to fit
         IncludeSRGB            => IncludeSRGB,
         IncludeVGA             => IncludeVGA,
         IncludeHDMI            => IncludeHDMI,
         IncludeTrace           => false,
-        IncludeSerial          => false,
+        IncludeSerial          => true,               -- space is tight with this enabled
         UseOrigKeyboard        => true,
         UseT65Core             => not IncludeMaster,  -- select the 6502 for the Beeb
         UseAlanDCore           => IncludeMaster,      -- select the 65C02 for the Master
@@ -411,6 +412,15 @@ begin
         tmds_r         => tmds_r,
         tmds_g         => tmds_g,
         tmds_b         => tmds_b,
+
+        -- Serial Port
+        -- Note: CTS/RTS not available on ESP8266
+        serial_RxD     => esp_rx_i,
+        serial_TxD     => esp_tx_o,
+
+        -- Casette Port
+        cas_in         => ear_port_i,
+        cas_out        => open,  -- TODO: somehow connect to mic_port_o
 
         -- config
         config         => yellow_config_ps2
@@ -983,14 +993,11 @@ begin
     bus_rst_n_io   <= 'Z';
     bus_wr_n_o     <= 'Z';
     bus_int_n_io   <= 'Z';
-
-    -- TODO: add support for sRGB output
-    csync_o        <= '1';
+    csync_o        <= 'Z';
 
     -- ESP 8266 module
     esp_gpio0_io   <= 'Z';
     esp_gpio2_io   <= 'Z';
-    esp_tx_o       <= '1';
 
     -- Addtional flash pins; used at IO2 and IO3 in Quad SPI Mode
     flash_hold_o   <= '1';

@@ -563,39 +563,8 @@ ENDMACRO
     LDA spec_hdmi_audio
     STA config_reg_hdmi_audio
 
-    ; Map the Video related settings as best we can
-
-    ; Video Mode = 7 suggests HDMI is being used (scan doubler ignored)
-    LDA spec_video_timing_mode
-    CMP #7
-    BEQ video_mode_1
-
     ; Scan Doubler = 0 suggests RGB is being
     LDA spec_scandoubler
-    BEQ video_mode_0
-
-    ; Otherwise try VGA (which should also output on HDMI)
-
-; VGA (sub-optional for HDMI)
-.video_mode_3
-    LDA #3
-    BNE exit
-
-; VGA (sub-optional for HDMI)
-.video_mode_2
-    LDA #2
-    BNE exit
-
-; HDMI (sub-optimal for VGA)
-.video_mode_1
-    LDA #1
-    BNE exit
-
-; sRGB
-.video_mode_0
-    LDA #0
-
-.exit
     STA config_reg_video
     RTS
 }

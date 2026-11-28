@@ -358,24 +358,22 @@ begin
     -- ACIA reset Synchronous
     -- Includes software reset
     --
-    if falling_edge(clk) then
+    if rising_edge(clk) then
       ac_rst <= (control_reg(1) and control_reg(0)) or rst;
     end if;
-    -- Receiver reset
-    rx_rst <= ac_rst or DCD_n;
-    -- Transmitter reset
-    tx_rst <= ac_rst;
-
   end process;
 
-
+  -- Receiver reset
+  rx_rst <= ac_rst or DCD_n;
+  -- Transmitter reset
+  tx_rst <= ac_rst;
 -----------------------------------------------------------------------------
 -- Generate Read / Write strobes.
 -----------------------------------------------------------------------------
 
   acia_read_write : process( clk )
   begin
-    if falling_edge(clk) then
+    if rising_edge(clk) then
       status_read   <= '0';
       tx_data_write <= '0';
       rx_data_read  <= '0';
@@ -431,7 +429,7 @@ begin
 
   acia_rx_data_ready : process( clk )
   begin
-    if falling_edge( clk ) then
+    if rising_edge( clk ) then
       if rx_rst = '1' then
         RxRdy <= '0';
       else
@@ -451,7 +449,7 @@ begin
 
   acia_tx_data_ready : process( clk )
   begin
-    if falling_edge( clk ) then
+    if rising_edge( clk ) then
       if tx_rst = '1' then
          TxRdy <= '1';
       else
@@ -471,7 +469,7 @@ begin
 
   acia_fer_status : process( clk )
   begin
-    if falling_edge( clk ) then
+    if rising_edge( clk ) then
       if rx_rst = '1' then
         FErr <= '0';
       elsif RxBdEdgeFall = '1' then
@@ -491,7 +489,7 @@ begin
 
   acia_oer_status : process( clk )
   begin
-    if falling_edge( clk ) then
+    if rising_edge( clk ) then
       if rx_rst = '1' then
         OErr <= '0';
       elsif RxBdEdgeFall = '1' then
@@ -512,7 +510,7 @@ begin
 
   acia_per_status : process( clk )
   begin
-    if falling_edge( clk ) then
+    if rising_edge( clk ) then
       if rx_rst = '1' then
         PErr <= '0';
       elsif RxBdEdgeFall = '1' and status_per_set = '1' then
@@ -543,7 +541,7 @@ begin
 ---------------------------------------------------------------
   acia_dcd_edge : process( clk )
   begin
-    if falling_edge(clk) then
+    if rising_edge(clk) then
       if ac_rst = '1' then
         DCDDel  <= '0';
         DCDEdge <= '0';
@@ -564,7 +562,7 @@ begin
 
   acia_dcd_int : process( clk )
   begin
-    if falling_edge(clk) then
+    if rising_edge(clk) then
       if ac_rst = '1' then
         DCDInt   <= '0';
         DCDState <= DCD_State_Idle;
@@ -603,7 +601,7 @@ begin
   --
   acia_rx_clock_edge : process( clk )
   begin
-    if falling_edge(clk) then
+    if rising_edge(clk) then
       if rx_rst = '1' then
         RxCDel  <= "00";
         RxCEdge <= '0';
@@ -629,7 +627,7 @@ begin
   -- 2021-01-30 JEK Double clock RxD
   acia_rx_data_edge : process( clk )
   begin
-    if falling_edge(clk) then
+    if rising_edge(clk) then
       if (rx_rst = '1') then
         RxDDel(0) <= RxD;
 		  RxDDel(1) <= RxDDel(0);
@@ -650,7 +648,7 @@ begin
   --
   acia_rx_clock_divide : process( clk )
   begin
-    if falling_edge(clk) then
+    if rising_edge(clk) then
       if (rx_rst = '1') or (RxDEdge = '1') then
         --
         -- Reset counter on rx_rst or falling data edge
@@ -680,7 +678,7 @@ begin
     -- 0 1     - Baud Clk divide by 16
     -- 1 0     - Baud Clk divide by 64
     -- 1 1     - reset
-    if falling_edge(clk) then
+    if rising_edge(clk) then
       case control_reg(BD1BIT downto BD0BIT) is
       when "00" =>	                         -- Div by 1
         RxBdClk <= RxCDel(0);
@@ -703,7 +701,7 @@ begin
   --
   acia_rx_baud_edge : process( clk )
   begin
-    if falling_edge(clk) then
+    if rising_edge(clk) then
       if rx_rst = '1' then
         RxBdDel      <= '0';
         RxBdEdgeRise <= '0';
@@ -833,7 +831,7 @@ begin
   --
   acia_rx_state : process( clk )
   begin
-    if falling_edge( clk ) then
+    if rising_edge( clk ) then
       if rx_rst = '1' then
         rx_current_state <= start_state;
       else
@@ -853,7 +851,7 @@ begin
   --
   acia_rx_shift_reg : process( clk )
   begin
-    if falling_edge( clk ) then
+    if rising_edge( clk ) then
       if rx_rst = '1' then
         RxDat <= '1';
         rx_bit_count <= (others=>'0');
@@ -887,7 +885,7 @@ begin
 
   acia_rx_data_reg : process( clk )
   begin
-    if falling_edge( clk ) then
+    if rising_edge( clk ) then
       if rx_rst = '1' then
         rx_data_reg <= (others=>'0');
       elsif RxBdEdgeFall = '1' then
@@ -934,7 +932,7 @@ begin
   -- 2021-01-30 JEK add one more bit to TxCDel. Double sample TxC
   acia_tx_clock_edge : process( clk )
   begin
-    if falling_edge(clk) then
+    if rising_edge(clk) then
       if tx_rst = '1' then
         TxCDel(1 downto 0) <= "00";
         TxCEdge <= '0';
@@ -953,7 +951,7 @@ begin
 
   acia_tx_clock_divide : process( clk )
   begin
-    if falling_edge(clk) then
+    if rising_edge(clk) then
       if tx_rst = '1' then
         TxClkCnt <= (others=>'0');
       elsif TxCEdge = '1' then
@@ -978,7 +976,7 @@ begin
     -- 0 1     - Baud Clk divide by 16
     -- 1 0     - Baud Clk divide by 64
     -- 1 1     - reset
-    if falling_edge(clk) then
+    if rising_edge(clk) then
       case control_reg(BD1BIT downto BD0BIT) is
       when "00" =>	                         -- Div by 1
         TxBdClk <= TxCDel(0);
@@ -1001,7 +999,7 @@ begin
   --
   acia_tx_baud_edge : process( clk )
   begin
-    if falling_edge(clk) then
+    if rising_edge(clk) then
       if tx_rst = '1' then
         TxBdDel      <= '0';
         TxBdEdgeRise <= '0';
@@ -1096,7 +1094,7 @@ begin
   --
   acia_tx_state : process( clk )
   begin
-     if falling_edge( clk ) then
+     if rising_edge( clk ) then
       if tx_rst = '1' then
         tx_current_state <= idle_state;
       else
@@ -1113,7 +1111,7 @@ begin
 
   acia_tx_shift_reg : process( clk )
   begin
-    if falling_edge( clk ) then
+    if rising_edge( clk ) then
       if tx_rst = '1' then
         tx_bit_count <= (others=>'0');
         tx_shift_reg <= (others=>'1');

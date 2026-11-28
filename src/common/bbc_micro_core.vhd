@@ -3280,10 +3280,10 @@ begin
     begin
 
         serproc_clk <= clock_48;
-        serproc_e   <= not clock_48; -- serproc E latches on the falling edge so invert
+        serproc_e   <= clock_48;
         serproc_ncs <= not (mhz1_clken and serproc_enable);
 
-        acia_clk    <= not clock_48; -- acia_clk latches on the falling edge so invert
+        acia_clk    <= clock_48;
         acia_reset  <= not powerup_reset_n;
         acia_cs     <=     (mhz1_clken and acia_enable);
 

@@ -114,7 +114,7 @@ begin
 
     process(E)
     begin
-        if falling_edge(E) then
+        if rising_edge(E) then
             if nCS = '0' then
                 control <= Data;
             end if;

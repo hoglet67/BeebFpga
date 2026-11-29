@@ -315,7 +315,6 @@ begin
         IncludeCoProSPI        => false,
         IncludeCoProExt        => IncludeCoProExt,
         IncludeVideoNuLA       => IncludeVideoNuLA,
-        IncludeMode7NuLA       => false,              -- save a bit of space to allow serial stuff to fit
         IncludeSRGB            => IncludeSRGB,
         IncludeVGA             => IncludeVGA,
         IncludeHDMI            => IncludeHDMI,

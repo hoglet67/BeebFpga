@@ -67,6 +67,11 @@ debug = 0
 
 ; ps2_mode = 0
 
+; Default mixer volume
+;     00-14 (hex)
+
+volume = 10
+
 ; Show BeebFPGA Splash Screen
 ;     0=off
 ;    >0=on (value = duration in 100ms units)

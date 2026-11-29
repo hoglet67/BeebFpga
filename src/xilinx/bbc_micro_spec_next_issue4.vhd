@@ -708,6 +708,8 @@ begin
                         keyb_dip <= RAM_Din(7 downto 0);
                     when x"6" =>
                         ps2_swap <= RAM_Din(0);
+                    when x"7" =>
+                        volume <= unsigned(RAM_Din(4 downto 0));
                     when x"F" =>
                         config_remap <= RAM_Din(0);
                         config_reset <= RAM_Din(7);

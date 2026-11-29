@@ -844,21 +844,23 @@ begin
             config_reset <= '0';
             if config_mode = '1' and ('0' & RAM_A(18 downto 4)) = x"62FF" and RAM_nCS = '0' and RAM_nWE = '0' then
                 case RAM_A(3 downto 0) is
-					when x"0" =>
+                    when x"0" =>
                         vga_mode <= RAM_Din(0) or RAM_Din(1);
-					when x"1" =>
+                    when x"1" =>
                         hdmi_audio_en <= RAM_Din(0);
-					when x"2" =>
+                    when x"2" =>
                         hdmi_aspect <= RAM_Din(1 downto 0);
-					when x"3" =>
+                    when x"3" =>
                         copro <= RAM_Din(1 downto 0);
-					when x"4" =>
+                    when x"4" =>
                         debugger_enable <= RAM_Din(0);
-					when x"5" =>
+                    when x"5" =>
                         keyb_dip <= RAM_Din(7 downto 0);
-					when x"6" =>
+                    when x"6" =>
                         ps2_swap <= RAM_Din(0);
-					when x"F" =>
+                    when x"7" =>
+                        volume <= unsigned(RAM_Din(4 downto 0));
+                    when x"F" =>
                         config_remap <= RAM_Din(0);
                         config_reset <= RAM_Din(7);
                     when others =>

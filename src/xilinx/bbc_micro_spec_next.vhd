@@ -183,10 +183,10 @@ architecture rtl of bbc_micro_spec_next is
 --  attribute S of clock_avr : signal is "yes";
     attribute S of clock_27  : signal is "yes";
 
-    signal dac_l_in        : std_logic_vector(9 downto 0);
-    signal dac_r_in        : std_logic_vector(9 downto 0);
-    signal audio_l         : std_logic_vector(15 downto 0);
-    signal audio_r         : std_logic_vector(15 downto 0);
+    signal dac_l_in        : std_logic_vector(11 downto 0);
+    signal dac_r_in        : std_logic_vector(11 downto 0);
+    signal hd_audio_l      : std_logic_vector(19 downto 0);
+    signal hd_audio_r      : std_logic_vector(19 downto 0);
     signal volume          : unsigned(4 downto 0) := to_unsigned(DefaultVolume, 5);
     signal powerup_reset_n : std_logic;
     signal hard_reset_n    : std_logic;
@@ -344,8 +344,8 @@ begin
         vga_blue       => vga_blue,
         vga_vsync      => vga_vsync,
         vga_hsync      => vga_hsync,
-        audio_l        => audio_l,
-        audio_r        => audio_r,
+        hd_audio_l     => hd_audio_l,
+        hd_audio_r     => hd_audio_r,
         volume         => to_unsigned(VOLUME_FN(to_integer(volume)), 10),
         ext_nOE        => RAM_nOE,
         ext_nWE        => RAM_nWE,
@@ -803,12 +803,12 @@ begin
 --------------------------------------------------------
 
     -- Convert from signed to unsigned
-    dac_l_in <= (not audio_l(15)) & audio_l(14 downto 6);
-    dac_r_in <= (not audio_r(15)) & audio_r(14 downto 6);
+    dac_l_in <= (not hd_audio_l(19)) & hd_audio_l(18 downto 8);
+    dac_r_in <= (not hd_audio_r(19)) & hd_audio_r(18 downto 8);
 
     dac_l : entity work.pwm_sddac
     generic map (
-        msbi_g => 9
+        msbi_g => 11
     )
     port map (
         clk_i => clock_48,
@@ -819,7 +819,7 @@ begin
 
     dac_r : entity work.pwm_sddac
     generic map (
-        msbi_g => 9
+        msbi_g => 11
     )
     port map (
         clk_i => clock_48,

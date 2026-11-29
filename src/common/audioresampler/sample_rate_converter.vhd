@@ -104,9 +104,20 @@ architecture rtl of sample_rate_converter is
         return ret;
     end function;
 
+    function init_ntaps_div_l_minus_one(ntaps : in integer; l : in t_int_array) return t_int_array is
+        variable ret : t_int_array(0 to NUM_CHANNELS - 1);
+    begin
+        for i in 0 to NUM_CHANNELS - 1 loop
+            ret(i) := ntaps / l(i) - 1;
+        end loop;
+        return ret;
+    end function;
+
     constant M_MOD_L : t_int_array := init_m_mod_l(FILTER_M, FILTER_L);
 
     constant M_DIV_L : t_int_array := init_m_div_l(FILTER_M, FILTER_L);
+
+    constant NTAPS_DIV_L_MINUS_ONE : t_int_array := init_ntaps_div_l_minus_one(FILTER_NTAPS, FILTER_L);
 
     -- ------------------------------------------------------------------------------
     -- Input Data Latches
@@ -371,7 +382,7 @@ begin
                         when st_setup =>
                             -- This state sets up the FIR filter calculation
                             coeff_index <= k(to_integer(current_channel));
-                            multiply_count <= to_unsigned(FILTER_NTAPS / FILTER_L(to_integer(current_channel)) - 1, COEFF_A_WIDTH);
+                            multiply_count <= to_unsigned(NTAPS_DIV_L_MINUS_ONE(to_integer(current_channel)), COEFF_A_WIDTH);
                             sample_addr <= rd_addr(to_integer(current_channel));
                             state <= st_mult_accumulate;
                         when st_mult_accumulate =>

@@ -28,13 +28,11 @@ cat > $1 <<EOF
 ; General settings
 ; =====================================
 
-; video
-;     0 = RGB SCART
-;     1 = HDMI/VGA (best)
-;     2 = HDMI/VGA
-;     3 = HDMI/VGA
+; DSub Video Format
+;     0 = RGB SCART (720x576i50)
+;     1 = VGA (720x576p50)
 ;
-; default is from from config.ini
+; default is from from config.ini (the scandoubler setting)
 
 ; video = 1
 

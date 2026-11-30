@@ -343,6 +343,7 @@ begin
         IncludeMusic5000SPDIF  => false,
         IncludeMixerResampler  => IncludeMixerResampler,
         IncludePSGSPDIF        => false,
+        IncludeSpeech          => not IncludeMaster,
         IncludeICEDebugger     => IncludeICEDebugger,
         IncludeCoPro6502       => IncludeCoPro6502,
         IncludeCoProSPI        => false,

@@ -621,7 +621,7 @@ begin
             D1 => '1',        -- positive edge
             D2 => '0',        -- negative edge
             R  => '0',
-            S  => '1'
+            S  => '0'
             );
 
     ODDR_vgaclkn : ODDR
@@ -637,7 +637,7 @@ begin
             D1 => '0',        -- positive edge
             D2 => '1',        -- negative edge
             R  => '0',
-            S  => '1'
+            S  => '0'
             );
 
 --------------------------------------------------------

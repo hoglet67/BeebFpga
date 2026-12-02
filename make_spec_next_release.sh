@@ -32,7 +32,7 @@ cat > $1 <<EOF
 ;     0 = RGB SCART (720x576i50)
 ;     1 = VGA (720x576p50)
 ;
-; default is from from config.ini (the scandoubler setting)
+; default is inherited from config.ini (the scandoubler setting)
 
 ; video = 1
 
@@ -40,7 +40,7 @@ cat > $1 <<EOF
 ;     0=off
 ;     1=on
 ;
-; default is from from config.ini
+; default is inherited from config.ini
 
 ; hdmi_audio = 1
 
@@ -61,7 +61,7 @@ debug = 0
 ;    0=keyboard
 ;    1=mouse
 ;
-; default is from from config.ini
+; default is inherited from config.ini
 
 ; ps2_mode = 0
 

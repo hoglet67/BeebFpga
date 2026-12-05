@@ -321,6 +321,14 @@ ${UPDATEMEM} -debug -force -meminfo ${IMPLDIR}/config_rom.mmi -data tmp.mem --bi
 
 rm -f tmp.mem updatemem*.log updatemem*.jou
 
+# Patch the MMFS2 UserId to make the bitstream name distinct from the MMFS version
+if [[ "${MMFS}" == "MMFS2" ]]; then
+    for CORE in core core2 core3
+    do
+        perl -pi -e "s/19811201/19811202/" $DIR/machines/${MACH}/${CORE}.bit
+    done
+fi
+
 # ====================================================
 # Acorn BBC Master
 # ====================================================
@@ -370,6 +378,14 @@ cat firmware/config.mem >> tmp.mem
 ${UPDATEMEM} -debug -force -meminfo ${IMPLDIR}/config_rom.mmi -data tmp.mem --bit ${IMPLDIR}/bbc_micro_spec_next_issue5.bit --proc dummy --out $DIR/machines/${MACH}/core3.bit
 
 rm -f tmp.mem updatemem*.log updatemem*.jou
+
+# Patch the MMFS2 UserId to make the bitstream name distinct from the MMFS version
+if [[ "${MMFS}" == "MMFS2" ]]; then
+    for CORE in core core2 core3
+    do
+        perl -pi -e "s/19860201/19860202/" $DIR/machines/${MACH}/${CORE}.bit
+    done
+fi
 
 # ====================================================
 # Zip

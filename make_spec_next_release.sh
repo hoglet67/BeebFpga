@@ -70,6 +70,12 @@ debug = 0
 
 volume = 10
 
+; SD card slot to use for MMFS/MMFS2 files
+;     0=external
+;     1=internal
+
+sdcard = 0
+
 ; Show BeebFPGA Splash Screen
 ;     0=off
 ;    >0=on (value = duration in 100ms units)

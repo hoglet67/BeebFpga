@@ -8,6 +8,7 @@
     config_reg_keydip       = config_reg + 5
     config_reg_ps2_swap     = config_reg + 6
     config_reg_volume       = config_reg + 7
+    config_reg_sdcard       = config_reg + 8
 
     config_reg_control      = config_reg + 15
 
@@ -844,6 +845,7 @@ ENDMACRO
     EQUB "keydip",      0, 5
     EQUB "ps2_mode",    0, 6
     EQUB "volume",      0, 7
+    EQUB "sdcard",      0, 8
     EQUB "splash",      0, &10
     EQUB "romcheck",    0, &11
     EQUB "cmos",        0, &80

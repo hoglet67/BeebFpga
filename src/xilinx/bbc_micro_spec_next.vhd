@@ -248,6 +248,9 @@ architecture rtl of bbc_micro_spec_next is
 
     signal ps2_swap        : std_logic := '0';
 
+    signal sdcard          : std_logic := '0'; -- 0 = external, 1 = internal
+    signal sd_cs_n         : std_logic;
+
     signal avr_RxD         : std_logic;
     signal avr_TxD         : std_logic;
 
@@ -354,7 +357,7 @@ begin
         ext_Dout       => RAM_Dout,
         ext_Din        => RAM_Din,
         SDMISO         => sd_miso_i,
-        SDSS           => sd_cs0_n_o,
+        SDSS           => sd_cs_n,
         SDCLK          => sd_sclk_o,
         SDMOSI         => sd_mosi_o,
         caps_led       => open,
@@ -729,6 +732,8 @@ begin
                         ps2_swap <= RAM_Din(0);
                     when x"7" =>
                         volume <= unsigned(RAM_Din(4 downto 0));
+                    when x"8" =>
+                        sdcard <= RAM_Din(0);
                     when x"F" =>
                         config_remap <= RAM_Din(0);
                         config_reset <= RAM_Din(7);
@@ -982,8 +987,11 @@ begin
     -- Mic Port (output, as it connects to the mic input on cassette deck)
     mic_port_o <= '0';
 
-    -- CS2 is for internal SD socket
-    sd_cs1_n_o <= '1';
+    -- CS0 is for the external SD socket
+    sd_cs0_n_o <= sd_cs_n when sdcard = '0' else '1';
+
+    -- CS1 is for the internal SD socket
+    sd_cs1_n_o <= sd_cs_n when sdcard = '1' else '1';
 
     -- Extra unused pin
     extras_io <= 'Z';
